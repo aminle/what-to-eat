@@ -1,0 +1,17 @@
+
+{
+  "id": "./",
+  "name": "What to Eat?",
+  "short_name": "What to Eat?",
+  "description": "Find Malaysian dishes, match recipes to your ingredients, and record your meals.",
+  "lang": "en-MY",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f9f6ec",
+  "theme_color": "#f9f6ec",
+  "icons": [
+    { "src": "./assets/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "./assets/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" }
+  ]
+}

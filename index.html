@@ -1,0 +1,170 @@
+
+<!doctype html>
+<html lang="en-MY">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f9f6ec">
+  <meta name="description" content="Discover Malaysian recipes, match ingredients, find places to eat, and keep a meal log.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./assets/icon-192.png">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="stylesheet" href="./styles.css">
+  <title>What to Eat?</title>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#discover">
+        <img src="./assets/icon-192.png" alt="" width="42" height="42">
+        <span>What to Eat?</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#discover" aria-current="page">Discover</a>
+        <a href="#ingredients">Ingredients</a>
+        <a href="#nearby">Nearby</a>
+        <a href="#history">History</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="discover" aria-labelledby="discover-heading">
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 id="discover-heading">What are you <br>craving?</h1>
+          <p>Explore Malaysian favourites and find something to make with what you have.</p>
+          <a class="button primary" href="#ingredients">Find recipes by ingredient</a>
+        </div>
+        <img class="hero-photo" src="./assets/nasi-lemak.webp" alt="Nasi lemak with sambal, cucumber and egg" width="720" height="520" fetchpriority="high">
+      </div>
+
+      <div class="section-head">
+        <div>
+          <h2>Discover Malaysian dishes</h2>
+          <p class="muted" id="dish-count"></p>
+        </div>
+        <label class="search">
+          <span class="sr-only">Search dishes</span>
+          <input type="search" id="dish-search" placeholder="Search dishes" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="filters" id="dish-filters" aria-label="Dish categories"></div>
+      <div class="dish-grid" id="dish-grid"></div>
+      <p id="dish-empty" class="empty" hidden>No dishes found. Try another name or choose a different category.</p>
+    </section>
+
+    <section id="ingredients" aria-labelledby="ingredients-heading" hidden>
+      <div class="page-heading">
+        <h1 id="ingredients-heading">Your ingredients</h1>
+        <p>Add what you already have to see what you can make.</p>
+      </div>
+      <div class="panel-stack">
+        <section class="panel">
+          <h2>Add ingredients</h2>
+          <form id="ingredient-form" class="field-row">
+            <label class="sr-only" for="ingredient-input">Ingredient names</label>
+            <input id="ingredient-input" placeholder="e.g. ayam, santan" maxlength="260" autocomplete="off">
+            <button class="button primary" type="submit">Add</button>
+          </form>
+          <p class="muted">You can separate ingredients with commas. Select a name to edit it.</p>
+          <ul id="pantry" class="chips" aria-label="Added ingredients"></ul>
+          <p id="pantry-status" class="status" role="status"></p>
+        </section>
+
+        <section class="panel">
+          <h2>Read a food label</h2>
+          <p class="muted">Take a close-up of a readable label or choose a photo. Review the suggested ingredients before adding them.</p>
+          <div class="field-row photo-actions">
+            <label class="button secondary file-button">Take photo
+              <input id="take-photo" type="file" accept="image/*" capture="environment" aria-label="Take a photo of a food label">
+            </label>
+            <label class="button secondary file-button">Choose photo
+              <input id="choose-photo" type="file" accept="image/*" aria-label="Choose a photo of a food label">
+            </label>
+          </div>
+          <p id="scan-status" class="status" role="status"></p>
+          <form id="review-form" hidden>
+            <fieldset>
+              <legend>Review scan suggestions</legend>
+              <div id="scan-suggestions" class="suggestions"></div>
+            </fieldset>
+            <button class="button primary" type="submit">Add selected ingredients</button>
+            <button class="button quiet" id="dismiss-scan" type="button">Dismiss</button>
+          </form>
+        </section>
+
+        <section aria-labelledby="matches-heading">
+          <h2 id="matches-heading">Recipe matches</h2>
+          <p id="matches-empty" class="empty">Add an ingredient to see recipe matches.</p>
+          <div id="matches-list" class="result-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="nearby" aria-labelledby="nearby-heading" hidden>
+      <div class="page-heading">
+        <h1 id="nearby-heading">Find places to eat</h1>
+        <p>Search Google Maps for a dish, restaurant, or café.</p>
+      </div>
+      <section class="panel narrow">
+        <h2>Where are you eating?</h2>
+        <form id="nearby-form">
+          <label for="nearby-term">What are you looking for?</label>
+          <input id="nearby-term" placeholder="e.g. nasi lemak or cafés" autocomplete="off" maxlength="100">
+          <label for="nearby-area">Town or area</label>
+          <input id="nearby-area" placeholder="e.g. Nilai, Negeri Sembilan" autocomplete="address-level2" maxlength="140">
+          <div class="field-row">
+            <button type="submit" class="button primary">Search area</button>
+            <button type="button" class="button secondary" id="use-location">Use my location</button>
+          </div>
+        </form>
+        <p id="nearby-status" class="status" role="status"></p>
+        <a id="maps-link" class="button primary" href="#nearby" target="_blank" rel="noopener noreferrer" hidden>Open results in Google Maps</a>
+      </section>
+    </section>
+
+    <section id="history" aria-labelledby="history-heading" hidden>
+      <div class="page-heading">
+        <h1 id="history-heading">Meal history</h1>
+        <p>See the meals you’ve logged on this device.</p>
+      </div>
+      <p id="history-status" class="status" role="status"></p>
+      <div id="history-empty" class="empty">
+        <p>No meals logged yet. Open a dish and select “I ate this” to start.</p>
+        <a href="#discover" class="button secondary">Discover dishes</a>
+      </div>
+      <div id="history-list" class="result-list"></div>
+    </section>
+  </main>
+
+  <dialog id="dish-dialog" aria-labelledby="recipe-title">
+    <div class="dialog-top">
+      <div>
+        <p id="recipe-category" class="tag"></p>
+        <h2 id="recipe-title"></h2>
+      </div>
+      <form method="dialog">
+        <button class="button quiet">Close</button>
+      </form>
+    </div>
+    <div class="dialog-body">
+      <img id="recipe-photo" alt="">
+      <p id="recipe-description"></p>
+      <p id="recipe-missing" class="notice" hidden></p>
+      <h3>Ingredients</h3>
+      <ul id="recipe-ingredients"></ul>
+      <h3>Preparation</h3>
+      <ol id="recipe-steps"></ol>
+    </div>
+    <div class="dialog-bottom">
+      <p id="recipe-status" class="status" role="status"></p>
+      <button type="button" class="button primary" id="log-meal">I ate this</button>
+    </div>
+  </dialog>
+  <noscript><p class="empty">Enable JavaScript to use What to Eat?</p></noscript>
+</body>
+</html>
