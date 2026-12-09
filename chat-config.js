@@ -1,3 +1,2 @@
-
-// Set this to the deployed Worker's HTTPS /interpret URL to enable OpenAI mode.
-export const assistantEndpoint = "";
+// Cloudflare Worker endpoint for recipe-question interpretation.
+export const assistantEndpoint = "https://what-to-eat-chat.aminmuhd818.workers.dev/interpret";
