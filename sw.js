@@ -1,5 +1,5 @@
 
-const cacheName = "what-to-eat-web-v2";
+const cacheName = "what-to-eat-web-v3";
 const shell = [
   "./index.html", "./styles.css?v=2", "./app.js?v=2", "./recipes.js", "./manifest.webmanifest",
   "./ingredients.js", "./chat.js", "./chat-logic.js", "./chat-config.js",
