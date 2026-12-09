@@ -50,19 +50,6 @@ function reply(status, body, origin) {
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers });
 }
 
-async function equalSecret(provided, expected) {
-  if (!provided || provided.length > 256) return false;
-  const encoder = new TextEncoder();
-  const [actual, wanted] = await Promise.all([provided, expected].map((value) =>
-    crypto.subtle.digest("SHA-256", encoder.encode(value))
-  ));
-  const a = new Uint8Array(actual);
-  const b = new Uint8Array(wanted);
-  let difference = 0;
-  for (let index = 0; index < a.length; index++) difference |= a[index] ^ b[index];
-  return difference === 0;
-}
-
 async function readSmallJSON(request) {
   if (!request.body || !request.headers.get("Content-Type")?.startsWith("application/json")) {
     throw new Error("Expected a JSON body");
@@ -115,14 +102,12 @@ export default {
     if (request.method === "OPTIONS") return reply(204, null, origin);
     if (request.method !== "POST") return reply(405, { error: "method" }, origin);
 
-    if (!env.AI || !env.CHAT_ACCESS_CODE || env.CHAT_ACCESS_CODE.length < 20 || !env.CHAT_LIMIT) {
+    if (!env.AI || !env.CHAT_LIMIT) {
       return reply(503, { error: "unavailable" }, origin);
     }
 
     const limiter = await env.CHAT_LIMIT.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown" });
     if (!limiter.success) return reply(429, { error: "rate_limit" }, origin);
-    const supplied = request.headers.get("Authorization")?.replace(/^Bearer /, "");
-    if (!await equalSecret(supplied, env.CHAT_ACCESS_CODE)) return reply(401, { error: "access" }, origin);
 
     let body;
     try {

@@ -52,18 +52,17 @@ function showPlaceReply(log, place, source, prepareNearby) {
   message.append(link);
 }
 
-async function askAI(question, previous, place, accessCode) {
+async function askAI(question, previous, place) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch(assistantEndpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessCode },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, previous, place }),
       signal: controller.signal
     });
 
-    if (response.status === 401) return { notice: "The AI access code was declined. Used the browser assistant for this reply." };
     if (response.status === 429) return { notice: "The AI is busy or has reached its usage limit. Used the browser assistant for this reply." };
     if (!response.ok) throw new Error("AI mode unavailable");
 
@@ -88,16 +87,10 @@ export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
   const reset = container.querySelector("#chat-reset");
   const mode = container.querySelector("#chat-mode");
   const loading = container.querySelector("#chat-status");
-  const aiSettings = container.querySelector("#chat-ai");
-  const aiDialog = document.getElementById("chat-ai-dialog");
-  const accessForm = aiDialog.querySelector("#chat-access-form");
-  const accessInput = aiDialog.querySelector("#chat-access-code");
-  const clearAccess = aiDialog.querySelector("#chat-access-clear");
   const exampleButtons = [...container.querySelectorAll("[data-chat-question]")];
 
   let previous = cleanIntent();
   let previousPlace = null;
-  let code = "";
   let pending = false;
 
   function resetChat() {
@@ -106,11 +99,6 @@ export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
     log.replaceChildren();
     showMessage(log, "Recipe assistant", "Apa nak makan? Ask what to cook or where to find a dish.");
     loading.textContent = "";
-  }
-
-  function showMode() {
-    mode.textContent = code ? "Cloudflare AI selected" : "Browser mode";
-    clearAccess.hidden = !code;
   }
 
   async function sendQuestion(question) {
@@ -130,8 +118,8 @@ export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
     try {
       const localPlace = readPlaceQuestion(text, previousPlace);
       const canSearchLocally = localPlace?.area || localPlace?.nearby;
-      const remote = canSearchLocally || !assistantEndpoint || !code
-        ? {} : await askAI(text, previous, previousPlace, code);
+      const remote = canSearchLocally || !assistantEndpoint
+        ? {} : await askAI(text, previous, previousPlace);
       const place = canSearchLocally ? localPlace : remote.place ?? localPlace;
 
       if (place) {
@@ -181,25 +169,6 @@ export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
     input.focus();
   });
 
-  aiSettings.hidden = !assistantEndpoint;
-  aiSettings.addEventListener("click", () => aiDialog.showModal());
-  aiDialog.addEventListener("close", () => {
-    accessInput.value = "";
-  });
-  accessForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const nextCode = accessInput.value.trim();
-    if (!nextCode) return;
-    code = nextCode;
-    showMode();
-    aiDialog.close();
-  });
-  clearAccess.addEventListener("click", () => {
-    code = "";
-    showMode();
-    aiDialog.close();
-  });
-
-  showMode();
+  mode.textContent = assistantEndpoint ? "AI questions use Cloudflare Workers AI." : "Browser mode.";
   resetChat();
 }
