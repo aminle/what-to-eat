@@ -10,9 +10,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css?v=6">
+  <link rel="stylesheet" href="./styles.css?v=7">
   <title>What to Eat?</title>
-  <script type="module" src="./app.js?v=6"></script>
+  <script type="module" src="./app.js?v=7"></script>
 </head>
 <body>
   <header class="top">
@@ -131,16 +131,8 @@
       </div>
       <section class="panel chat-panel" aria-label="Recipe assistant">
         <div class="chat-toolbar">
-          <p class="muted" id="chat-mode" role="status"></p>
-          <div class="chat-toolbar-actions">
-            <button type="button" class="button quiet" id="chat-reset">Start over</button>
-            <button type="button" class="button quiet chat-settings-toggle" id="chat-ai" aria-haspopup="dialog" aria-label="AI settings" title="AI settings" hidden>
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-                <path d="M4 6h4m4 0h8M4 12h9m4 0h3M4 18h2m4 0h10"/>
-                <circle cx="10" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>
-              </svg>
-            </button>
-          </div>
+          <p class="muted" id="chat-mode"></p>
+          <button type="button" class="button quiet" id="chat-reset">Start over</button>
         </div>
         <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Recipe conversation" tabindex="0"></div>
         <p class="status" id="chat-status" role="status"></p>
@@ -193,26 +185,6 @@
       <div id="history-list" class="result-list"></div>
     </section>
   </main>
-
-  <dialog id="chat-ai-dialog" aria-labelledby="chat-ai-heading">
-    <div class="dialog-top">
-      <h2 id="chat-ai-heading">AI settings</h2>
-      <form method="dialog">
-        <button type="submit" class="button quiet">Close</button>
-      </form>
-    </div>
-    <div class="dialog-body">
-      <p class="muted">AI mode sends your question and current filters to Cloudflare Workers AI.</p>
-      <form id="chat-access-form" class="chat-settings-form">
-        <label for="chat-access-code">AI access code</label>
-        <input id="chat-access-code" type="password" autocomplete="off" maxlength="256" required>
-        <div class="field-row">
-          <button type="submit" class="button primary">Enable AI</button>
-          <button type="button" class="button quiet" id="chat-access-clear" hidden>Use browser matching</button>
-        </div>
-      </form>
-    </div>
-  </dialog>
 
   <dialog id="dish-dialog" aria-labelledby="recipe-title">
     <div class="dialog-top">
