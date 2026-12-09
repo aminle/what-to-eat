@@ -1,29 +1,12 @@
 
-import { aliases, dishes } from "./recipes.js";
+import { dishes } from "./recipes.js";
+import { ingredientKey, ingredientName, ingredientsIn, normalize } from "./ingredients.js";
+import { initRecipeChat } from "./chat.js";
 
 const $ = (selector) => document.querySelector(selector);
 const dishByID = new Map(dishes.map((dish) => [dish.id, dish]));
 const categories = ["All", "Rice", "Noodles", "Mains", "Snacks & sweets"];
-const pages = new Set(["discover", "ingredients", "nearby", "history"]);
-const normalize = (text) => text.toLowerCase().normalize("NFD")
-  .replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-
-const canonical = new Map();
-for (const dish of dishes) {
-  for (const ingredient of dish.ingredients) canonical.set(normalize(ingredient), ingredient);
-}
-for (const [ingredient, variants] of Object.entries(aliases)) {
-  for (const variant of [ingredient, ...variants]) canonical.set(normalize(variant), ingredient);
-}
-const ingredientName = (text) => canonical.get(normalize(text)) || text.trim();
-const ingredientKey = (text) => normalize(ingredientName(text));
-const tokenPattern = new RegExp(
-  "\\b(?:" + [...canonical.keys()]
-    .sort((a, b) => b.length - a.length)
-    .map((word) => word.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&"))
-    .join("|") + ")\\b",
-  "g"
-);
+const pages = new Set(["discover", "ingredients", "ask", "nearby", "history"]);
 
 const pantryKey = "what-to-eat.pantry";
 const mealKey = "what-to-eat.meals";
@@ -334,7 +317,7 @@ async function readLabel(file) {
       timeout = window.setTimeout(() => reject(new Error("Reading timed out")), 45000);
     });
     const text = await Promise.race([recognize(), limit]);
-    const names = [...new Set((normalize(text).match(tokenPattern) || []).map((item) => canonical.get(item)))].sort();
+    const names = ingredientsIn(text).sort();
     if (!names.length) {
       status.textContent = "No known ingredients found. Try a clearer label or enter them manually.";
       return;
@@ -528,6 +511,7 @@ renderFilters();
 renderDiscover();
 renderPantry();
 renderHistory();
+initRecipeChat({ getPantry: () => pantry, openDish });
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});

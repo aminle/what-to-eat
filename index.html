@@ -10,9 +10,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./assets/icon-192.png">
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=2">
   <title>What to Eat?</title>
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <header class="top">
@@ -24,6 +24,7 @@
       <nav aria-label="Main navigation">
         <a href="#discover" aria-current="page">Discover</a>
         <a href="#ingredients">Ingredients</a>
+        <a href="#ask">Ask</a>
         <a href="#nearby">Nearby</a>
         <a href="#history">History</a>
       </nav>
@@ -36,7 +37,10 @@
         <div class="hero-copy">
           <h1 id="discover-heading">What are you <br>craving?</h1>
           <p>Explore Malaysian favourites and find something to make with what you have.</p>
-          <a class="button primary" href="#ingredients">Find recipes by ingredient</a>
+          <div class="hero-actions">
+            <a class="button primary" href="#ingredients">Find recipes by ingredient</a>
+            <a class="button hero-link" href="#ask">Ask What to Eat</a>
+          </div>
         </div>
         <img class="hero-photo" src="./assets/nasi-lemak.webp" alt="Nasi lemak with sambal, cucumber and egg" width="720" height="520" fetchpriority="high">
       </div>
@@ -103,6 +107,41 @@
           <div id="matches-list" class="result-list"></div>
         </section>
       </div>
+    </section>
+
+    <section id="ask" aria-labelledby="chat-heading" hidden>
+      <div class="page-heading">
+        <h1 id="chat-heading">Ask What to Eat</h1>
+        <p>Find a Malaysian recipe by asking in English, Malay, or both.</p>
+      </div>
+      <section class="panel chat-panel" aria-label="Recipe assistant">
+        <div class="chat-toolbar">
+          <p class="muted" id="chat-mode"></p>
+          <button type="button" class="button quiet" id="chat-reset">Start over</button>
+        </div>
+        <details id="chat-ai" class="chat-access" hidden>
+          <summary>OpenAI access</summary>
+          <p class="muted">OpenAI mode sends your question and current filters to OpenAI.</p>
+          <form id="chat-access-form" class="field-row">
+            <label class="sr-only" for="chat-access-code">OpenAI access code</label>
+            <input id="chat-access-code" type="password" autocomplete="off" maxlength="256" placeholder="Enter your app access code">
+            <button type="submit" class="button secondary">Enable</button>
+            <button type="button" class="button quiet" id="chat-access-clear">Use browser matching</button>
+          </form>
+        </details>
+        <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-label="Recipe conversation" tabindex="0"></div>
+        <p class="status" id="chat-status" role="status"></p>
+        <div class="chat-examples" aria-label="Example questions">
+          <button type="button" class="filter" data-chat-question="I have ayam and santan. Nak pedas.">Ayam, santan, nak pedas</button>
+          <button type="button" class="filter" data-chat-question="What can I cook in 20 minutes?">Ready in 20 min</button>
+          <button type="button" class="filter" data-chat-question="What can I make with my saved ingredients?">Use my saved ingredients</button>
+        </div>
+        <form id="chat-form" class="chat-form">
+          <label class="sr-only" for="chat-question">Ask for a recipe</label>
+          <input id="chat-question" type="text" placeholder="e.g. Ada telur dan nasi..." autocomplete="off" required>
+          <button type="submit" class="button primary" id="chat-send">Send</button>
+        </form>
+      </section>
     </section>
 
     <section id="nearby" aria-labelledby="nearby-heading" hidden>

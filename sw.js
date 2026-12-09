@@ -1,7 +1,8 @@
 
-const cacheName = "what-to-eat-web-v1";
+const cacheName = "what-to-eat-web-v2";
 const shell = [
-  "./index.html", "./styles.css", "./app.js", "./recipes.js", "./manifest.webmanifest",
+  "./index.html", "./styles.css?v=2", "./app.js?v=2", "./recipes.js", "./manifest.webmanifest",
+  "./ingredients.js", "./chat.js", "./chat-logic.js", "./chat-config.js",
   "./assets/icon-180.png", "./assets/icon-192.png", "./assets/icon-512.png",
   "./assets/nasi-lemak.webp", "./assets/char-kway-teow.webp", "./assets/rendang.webp",
   "./assets/nasi-kandar.webp", "./assets/laksa-sarawak.webp", "./assets/cendol.webp",
@@ -12,13 +13,13 @@ const shell = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)));
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(
     keys.filter((key) => key.startsWith("what-to-eat-web-") && key !== cacheName).map((key) => caches.delete(key))
-  )));
+  )).then(() => self.clients.claim()));
 });
 
 self.addEventListener("fetch", (event) => {
@@ -26,7 +27,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (!url.href.startsWith(self.registration.scope)) return;
 
-  const resource = "./" + url.pathname.slice(new URL(self.registration.scope).pathname.length);
+  const resource = "./" + url.pathname.slice(new URL(self.registration.scope).pathname.length) + url.search;
   if (event.request.mode === "navigate") {
     event.respondWith(fetch(event.request).catch(() =>
       caches.open(cacheName).then((cache) => cache.match("./index.html"))
