@@ -5,7 +5,7 @@ A mobile-friendly Malaysian food app built from the What to Eat? SwiftUI project
 
 - **Discover** lets you browse and search 16 recipes.
 - **Ingredients** matches ingredients to recipes, lists what is missing and reads text from food-label photos with Tesseract.js. The scanner processes the photo in your browser and downloads its recognition engine on first use.
-- **Ask** accepts recipe questions in English, Malay or both. Try “I have ayam and santan. Nak pedas.” It uses the recipe catalogue for ingredients and estimated cooking times. Browser matching works by default. AI mode uses Cloudflare Workers AI and can run within the Workers Free daily allocation. See the [backend setup](./backend/README.md).
+- **Ask** accepts recipe and place-search questions in English, Malay or both. Ask for a dish and town, such as “nasi lemak area Sungai Petani,” to open nearby results in Google Maps. Try “I have ayam and santan. Nak pedas.” It uses the recipe catalogue for ingredients and estimated cooking times. Browser matching works by default. AI mode uses Cloudflare Workers AI and can run within the Workers Free daily allocation. See the [backend setup](./backend/README.md).
 - **Nearby** prepares Google Maps searches by town or current location. The results and directions open in Google Maps.
 - **History** saves dated meals and deletions in the browser on your device.
 
