@@ -1,7 +1,7 @@
 
 import { dishes } from "./recipes.js";
 import { ingredientKey, ingredientName, ingredientsIn, normalize } from "./ingredients.js";
-import { initRecipeChat } from "./chat.js";
+import { initRecipeChat } from "./chat.js?v=4";
 
 const $ = (selector) => document.querySelector(selector);
 const dishByID = new Map(dishes.map((dish) => [dish.id, dish]));

@@ -1,8 +1,8 @@
 
-const cacheName = "what-to-eat-web-v3";
+const cacheName = "what-to-eat-web-v4";
 const shell = [
-  "./index.html", "./styles.css?v=2", "./app.js?v=2", "./recipes.js", "./manifest.webmanifest",
-  "./ingredients.js", "./chat.js", "./chat-logic.js", "./chat-config.js",
+  "./index.html", "./styles.css?v=2", "./app.js?v=4", "./recipes.js", "./manifest.webmanifest",
+  "./ingredients.js", "./chat.js?v=4", "./chat-logic.js", "./chat-config.js",
   "./assets/icon-180.png", "./assets/icon-192.png", "./assets/icon-512.png",
   "./assets/nasi-lemak.webp", "./assets/char-kway-teow.webp", "./assets/rendang.webp",
   "./assets/nasi-kandar.webp", "./assets/laksa-sarawak.webp", "./assets/cendol.webp",
