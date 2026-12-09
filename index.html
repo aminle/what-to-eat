@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="./assets/icon-180.png">
   <link rel="stylesheet" href="./styles.css?v=2">
   <title>What to Eat?</title>
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
   <header class="top">
@@ -120,10 +120,10 @@
           <button type="button" class="button quiet" id="chat-reset">Start over</button>
         </div>
         <details id="chat-ai" class="chat-access" hidden>
-          <summary>OpenAI access</summary>
-          <p class="muted">OpenAI mode sends your question and current filters to OpenAI.</p>
+          <summary>AI access</summary>
+          <p class="muted">AI mode sends your question and current filters to Cloudflare Workers AI.</p>
           <form id="chat-access-form" class="field-row">
-            <label class="sr-only" for="chat-access-code">OpenAI access code</label>
+            <label class="sr-only" for="chat-access-code">AI access code</label>
             <input id="chat-access-code" type="password" autocomplete="off" maxlength="256" placeholder="Enter your app access code">
             <button type="submit" class="button secondary">Enable</button>
             <button type="button" class="button quiet" id="chat-access-clear">Use browser matching</button>
