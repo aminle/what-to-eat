@@ -61,7 +61,7 @@ function getSpicePreference(text, previous) {
   return previous;
 }
 
-function namedDish(text) {
+export function namedDish(text) {
   const padded = " " + text + " ";
   return dishes.map((dish) => [dish, [dish.name, ...dish.searchTerms].map(normalize)])
     .flatMap(([dish, names]) => names.map((name) => ({ dish, name })))

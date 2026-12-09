@@ -4,6 +4,9 @@ const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const schema = {
   type: "object",
   properties: {
+    kind: { type: "string", enum: ["recipe", "place"] },
+    searchFood: { type: "string" },
+    searchArea: { type: "string" },
     ingredients: { type: "array", items: { type: "string" } },
     excluded: { type: "array", items: { type: "string" } },
     preference: { type: "string", enum: ["any", "spicy", "mild", "sweet", "savory"] },
@@ -11,13 +14,16 @@ const schema = {
     dish: { type: "string" },
     usePantry: { type: "boolean" }
   },
-  required: ["ingredients", "excluded", "preference", "maxMinutes", "dish", "usePantry"],
+  required: ["kind", "searchFood", "searchArea", "ingredients", "excluded", "preference", "maxMinutes", "dish", "usePantry"],
   additionalProperties: false
 };
 
 const instructions = [
-  "Extract recipe search filters for a Malaysian recipe app.",
-  "The input is JSON with the current user's question and the previous search filters.",
+  "Route questions for a Malaysian food app to recipe filters or a live Google Maps search.",
+  "The input is JSON with the current question, previous recipe filters and previous place search.",
+  "If the user wants to find or buy food somewhere, use kind place. Extract searchFood and searchArea. Use an empty searchArea when unspecified. Return the requested dish and locality only, without inventing businesses or addresses.",
+  "For example, kat mana aku nak cari nasi lemak area sungai petani means kind place, searchFood Nasi Lemak, searchArea Sungai Petani. A follow-up with only a town can update a previous place search.",
+  "For cooking questions use kind recipe, with empty searchFood and searchArea.",
   "Understand English, Malay, and code-switching. Return ingredient names instead of recipe instructions.",
   "Ingredients are ingredients the user says they have; exclusions are items they say to avoid.",
   "When they say to avoid seafood, include prawns, dried anchovies, mackerel and catfish in excluded.",
@@ -93,6 +99,14 @@ function cleanPrevious(value) {
   };
 }
 
+function cleanPlace(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  return {
+    food: typeof value.food === "string" ? value.food.trim().slice(0, 80) : "",
+    area: typeof value.area === "string" ? value.area.trim().slice(0, 100) : ""
+  };
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin");
@@ -122,10 +136,11 @@ export default {
 
     try {
       const previous = cleanPrevious(body.previous);
+      const place = cleanPlace(body.place);
       const result = await env.AI.run(model, {
         messages: [
           { role: "system", content: instructions },
-          { role: "user", content: JSON.stringify({ question, previous }) }
+          { role: "user", content: JSON.stringify({ question, previous, place }) }
         ],
         response_format: { type: "json_schema", json_schema: schema },
         max_tokens: 290,
@@ -140,7 +155,8 @@ export default {
       }
       const filters = cleanPrevious(intent);
       if (filters.maxMinutes === 0) filters.maxMinutes = null;
-      return reply(200, { intent: filters, provider: "workers-ai" }, origin);
+      const search = intent.kind === "place" ? cleanPlace({ food: intent.searchFood, area: intent.searchArea }) : null;
+      return reply(200, { intent: filters, place: search, provider: "workers-ai" }, origin);
     } catch (error) {
       const limited = Number(error?.code) === 3036 || Number(error?.status) === 429 ||
         /\b3036\b/.test(String(error?.message));

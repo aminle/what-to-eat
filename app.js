@@ -1,7 +1,8 @@
 
 import { dishes } from "./recipes.js";
 import { ingredientKey, ingredientName, ingredientsIn, normalize } from "./ingredients.js";
-import { initRecipeChat } from "./chat.js?v=4";
+import { initRecipeChat } from "./chat.js?v=5";
+import { buildMapsSearch } from "./place-search.js";
 
 const $ = (selector) => document.querySelector(selector);
 const dishByID = new Map(dishes.map((dish) => [dish.id, dish]));
@@ -350,9 +351,7 @@ async function readLabel(file) {
 function showMapsSearch(place) {
   const term = $("#nearby-term").value.trim() || "restaurants and cafés";
   const link = $("#maps-link");
-  const mapsURL = new URL("https://www.google.com/maps/search/");
-  mapsURL.search = new URLSearchParams({ api: "1", query: term + " near " + place }).toString();
-  link.href = mapsURL.href;
+  link.href = buildMapsSearch(term, place);
   link.hidden = false;
   $("#nearby-status").textContent = "Search ready for " + place + ".";
 }
@@ -511,7 +510,15 @@ renderFilters();
 renderDiscover();
 renderPantry();
 renderHistory();
-initRecipeChat({ getPantry: () => pantry, openDish });
+initRecipeChat({
+  getPantry: () => pantry,
+  openDish,
+  prepareNearby(food) {
+    const input = $("#nearby-term");
+    input.value = food;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(() => {});

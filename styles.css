@@ -39,6 +39,7 @@ nav { display: flex; align-items: center; gap: 4px; }
 nav a { text-decoration: none; padding: 11px 16px; border-radius: 999px; font-size: .93rem; font-weight: 650; color: var(--muted); }
 nav a:hover { background: #eeeeE3; color: var(--ink); }
 nav a[aria-current="page"] { background: var(--green-soft); color: var(--green-dark); }
+.nav-icon { display: none; }
 
 main { max-width: 1160px; margin: 0 auto; padding: 28px 28px 56px; }
 .hero { display: grid; grid-template-columns: .85fr 1fr; grid-template-areas: "intro photo"; border-radius: 24px; overflow: hidden; background: #263f30; color: #fffdf2; min-height: 320px; }
@@ -130,6 +131,7 @@ input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); 
 .chat-assistant { align-self: flex-start; background: var(--surface); }
 .chat-speaker { margin-bottom: 3px; font-size: .79rem; font-weight: 750; }
 .chat-filters-used { margin-top: 5px; color: var(--muted); font-size: .85rem; }
+.chat-map { margin-top: 9px; }
 .chat-recipes { display: grid; gap: 8px; margin-top: 9px; }
 .chat-recipe { display: grid; gap: 3px; width: 100%; padding: 9px; text-align: left; border: 1px solid #bccbb8; border-radius: 9px; background: var(--green-soft); cursor: pointer; }
 .chat-recipe:hover { border-color: var(--green); }
@@ -159,9 +161,15 @@ dialog::backdrop { background: rgb(21 35 27 / 64%); }
   .top-inner { padding: max(10px, env(safe-area-inset-top)) 16px 9px; }
   .brand { font-size: 1.28rem; line-height: 1; }
   .brand img { width: 34px; height: 34px; border-radius: 8px; }
-  nav { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--edge); padding: 6px 6px max(6px, env(safe-area-inset-bottom)); background: #fffdf9; }
-  nav a { text-align: center; font-size: clamp(.72rem, 3vw, .92rem); padding: 12px 3px; border-radius: 10px; }
-  main { padding: 15px 14px calc(80px + env(safe-area-inset-bottom)); }
+  nav { position: fixed; z-index: 5; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; justify-items: center; border-top: 1px solid var(--edge); padding: 5px 6px max(7px, env(safe-area-inset-bottom)); background: #fffdf9; }
+  nav a { display: grid; place-items: center; width: 100%; max-width: 66px; min-width: 44px; min-height: 48px; padding: 0; border-radius: 15px; }
+  .nav-icon { display: block; width: 25px; height: 25px; }
+  .nav-label { display: none; }
+  nav .nav-ask { position: relative; top: -19px; width: 54px; height: 54px; min-height: 54px; border-radius: 50%; background: var(--green); color: #fffdf8; box-shadow: 0 0 0 5px #fffdf9, 0 7px 13px #253f2f45; }
+  nav .nav-ask .nav-icon { width: 27px; height: 27px; }
+  nav .nav-ask:hover, nav .nav-ask[aria-current="page"] { background: var(--green-dark); color: #fffdf8; }
+  nav .nav-ask:focus-visible { outline-offset: 6px; }
+  main { padding: 15px 14px calc(102px + env(safe-area-inset-bottom)); }
   .hero { grid-template-columns: 1fr; grid-template-areas: "photo" "intro"; min-height: auto; border-radius: 17px; }
   .hero-photo { width: 100%; height: clamp(155px, 38vw, 235px); object-position: center; }
   .hero-copy { padding: 20px; gap: 9px; }

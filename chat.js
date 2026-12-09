@@ -1,6 +1,7 @@
 
 import { assistantEndpoint } from "./chat-config.js";
-import { cleanIntent, questionLimit, readQuestion, recommendRecipes, summarizeIntent } from "./chat-logic.js";
+import { cleanIntent, questionLimit, readQuestion, recommendRecipes, summarizeIntent } from "./chat-logic.js?v=5";
+import { buildMapsSearch, cleanPlaceSearch, readPlaceQuestion } from "./place-search.js";
 
 function element(tag, text = "", className = "") {
   const node = document.createElement(tag);
@@ -29,34 +30,56 @@ function recipeCard({ dish, matched, missing, minutes }, available, openDish) {
   return card;
 }
 
-async function askAI(question, previous, accessCode) {
+function showPlaceReply(log, place, source, prepareNearby) {
+  if (!place.area) {
+    const message = showMessage(log, source, place.nearby
+      ? "Use Nearby to search with your current location."
+      : "Which town or area should I search near?");
+    if (place.nearby) {
+      const nearby = element("a", "Open Nearby", "button secondary chat-map");
+      nearby.href = "#nearby";
+      nearby.addEventListener("click", () => prepareNearby(place.food));
+      message.append(nearby);
+    }
+    return;
+  }
+
+  const message = showMessage(log, source, "Search for " + place.food + " near " + place.area + ".");
+  const link = element("a", "Open results in Google Maps", "button primary chat-map");
+  link.href = buildMapsSearch(place.food, place.area);
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  message.append(link);
+}
+
+async function askAI(question, previous, place, accessCode) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
     const response = await fetch(assistantEndpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessCode },
-      body: JSON.stringify({ question, previous }),
+      body: JSON.stringify({ question, previous, place }),
       signal: controller.signal
     });
 
-    if (response.status === 401) return { notice: "The AI access code was declined. Used browser recipe matching for this reply." };
-    if (response.status === 429) return { notice: "The AI is busy or has reached its usage limit. Used browser recipe matching for this reply." };
+    if (response.status === 401) return { notice: "The AI access code was declined. Used the browser assistant for this reply." };
+    if (response.status === 429) return { notice: "The AI is busy or has reached its usage limit. Used the browser assistant for this reply." };
     if (!response.ok) throw new Error("AI mode unavailable");
 
     const result = await response.json();
     if (result.provider !== "workers-ai" || !result.intent || typeof result.intent !== "object") {
       throw new Error("Invalid recipe filters");
     }
-    return { intent: cleanIntent(result.intent) };
+    return { intent: cleanIntent(result.intent), place: cleanPlaceSearch(result.place) };
   } catch {
-    return { notice: "The AI is unavailable. Used browser recipe matching for this reply." };
+    return { notice: "The AI is unavailable. Used the browser assistant for this reply." };
   } finally {
     clearTimeout(timer);
   }
 }
 
-export function initRecipeChat({ getPantry, openDish }) {
+export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
   const container = document.getElementById("ask");
   const log = container.querySelector("#chat-log");
   const form = container.querySelector("#chat-form");
@@ -71,18 +94,20 @@ export function initRecipeChat({ getPantry, openDish }) {
   const exampleButtons = [...container.querySelectorAll("[data-chat-question]")];
 
   let previous = cleanIntent();
+  let previousPlace = null;
   let code = "";
   let pending = false;
 
   function resetChat() {
     previous = cleanIntent();
+    previousPlace = null;
     log.replaceChildren();
-    showMessage(log, "Recipe assistant", "Apa nak makan? Tell me what ingredients you have, how much time you have, or what you’re craving.");
+    showMessage(log, "Recipe assistant", "Apa nak makan? Ask what to cook or where to find a dish.");
     loading.textContent = "";
   }
 
   function showMode() {
-    mode.textContent = code ? "Cloudflare AI mode selected." : "Recipe matching runs in your browser.";
+    mode.textContent = code ? "Cloudflare AI mode selected." : "The recipe and place assistant runs in your browser.";
   }
 
   async function sendQuestion(question) {
@@ -97,10 +122,22 @@ export function initRecipeChat({ getPantry, openDish }) {
 
     showMessage(log, "You", text);
     log.scrollTop = log.scrollHeight;
-    loading.textContent = "Finding recipes…";
+    loading.textContent = "Finding a match…";
 
     try {
-      const remote = assistantEndpoint && code ? await askAI(text, previous, code) : {};
+      const localPlace = readPlaceQuestion(text, previousPlace);
+      const canSearchLocally = localPlace?.area || localPlace?.nearby;
+      const remote = canSearchLocally || !assistantEndpoint || !code
+        ? {} : await askAI(text, previous, previousPlace, code);
+      const place = canSearchLocally ? localPlace : remote.place ?? localPlace;
+
+      if (place) {
+        previousPlace = place;
+        showPlaceReply(log, place, remote.place ? "Cloudflare AI" : "Recipe assistant", prepareNearby);
+        return;
+      }
+
+      previousPlace = null;
       previous = remote.intent ?? readQuestion(text, previous);
 
       const { available, matches } = recommendRecipes(previous, getPantry());
