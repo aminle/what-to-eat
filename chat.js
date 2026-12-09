@@ -29,7 +29,7 @@ function recipeCard({ dish, matched, missing, minutes }, available, openDish) {
   return card;
 }
 
-async function askOpenAI(question, previous, accessCode) {
+async function askAI(question, previous, accessCode) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -40,15 +40,17 @@ async function askOpenAI(question, previous, accessCode) {
       signal: controller.signal
     });
 
-    if (response.status === 401) return { notice: "The OpenAI access code was declined. Used recipe matching for this reply." };
-    if (response.status === 429) return { notice: "OpenAI mode is busy. Used recipe matching for this reply." };
-    if (!response.ok) throw new Error("OpenAI mode unavailable");
+    if (response.status === 401) return { notice: "The AI access code was declined. Used browser recipe matching for this reply." };
+    if (response.status === 429) return { notice: "The AI is busy or has reached its usage limit. Used browser recipe matching for this reply." };
+    if (!response.ok) throw new Error("AI mode unavailable");
 
     const result = await response.json();
-    if (!result.intent || typeof result.intent !== "object") throw new Error("Invalid recipe filters");
+    if (result.provider !== "workers-ai" || !result.intent || typeof result.intent !== "object") {
+      throw new Error("Invalid recipe filters");
+    }
     return { intent: cleanIntent(result.intent) };
   } catch {
-    return { notice: "OpenAI mode is unavailable. Used recipe matching for this reply." };
+    return { notice: "The AI is unavailable. Used browser recipe matching for this reply." };
   } finally {
     clearTimeout(timer);
   }
@@ -80,7 +82,7 @@ export function initRecipeChat({ getPantry, openDish }) {
   }
 
   function showMode() {
-    mode.textContent = code ? "OpenAI mode selected." : "Recipe matching runs in your browser.";
+    mode.textContent = code ? "Cloudflare AI mode selected." : "Recipe matching runs in your browser.";
   }
 
   async function sendQuestion(question) {
@@ -98,7 +100,7 @@ export function initRecipeChat({ getPantry, openDish }) {
     loading.textContent = "Finding recipes…";
 
     try {
-      const remote = assistantEndpoint && code ? await askOpenAI(text, previous, code) : {};
+      const remote = assistantEndpoint && code ? await askAI(text, previous, code) : {};
       previous = remote.intent ?? readQuestion(text, previous);
 
       const { available, matches } = recommendRecipes(previous, getPantry());
@@ -108,7 +110,7 @@ export function initRecipeChat({ getPantry, openDish }) {
       const intro = recipeCount
         ? (recipeCount === 1 ? "Here’s a recipe that fits." : "Here are a few recipes to try.")
         : "I couldn’t find a match in our recipes. Try giving me more time, loosening an ingredient restriction, or asking for a different dish.";
-      const response = showMessage(log, "Recipe assistant", intro, summary);
+      const response = showMessage(log, remote.intent ? "Cloudflare AI" : "Recipe assistant", intro, summary);
       if (recipeCount) {
         const cards = element("div", "", "chat-recipes");
         cards.append(...matches.map((match) => recipeCard(match, available, openDish)));
