@@ -1,7 +1,7 @@
 
 import { dishes } from "./recipes.js";
 import { ingredientKey, ingredientName, ingredientsIn, normalize } from "./ingredients.js";
-import { initRecipeChat } from "./chat.js?v=5";
+import { initRecipeChat } from "./chat.js?v=6";
 import { buildMapsSearch } from "./place-search.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -70,6 +70,7 @@ function showPage() {
     else link.removeAttribute("aria-current");
   }
   if ($("#dish-dialog").open) $("#dish-dialog").close();
+  if (page !== "ask" && $("#chat-ai-dialog").open) $("#chat-ai-dialog").close();
   window.scrollTo(0, 0);
 }
 
