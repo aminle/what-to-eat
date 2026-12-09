@@ -6,7 +6,9 @@ workers_dev = true
 
 [vars]
 ALLOWED_ORIGIN = "https://aminle.github.io"
-OPENAI_MODEL = "gpt-4.1-mini"
+
+[ai]
+binding = "AI"
 
 [[ratelimits]]
 name = "CHAT_LIMIT"
