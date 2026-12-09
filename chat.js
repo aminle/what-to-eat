@@ -88,9 +88,11 @@ export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
   const reset = container.querySelector("#chat-reset");
   const mode = container.querySelector("#chat-mode");
   const loading = container.querySelector("#chat-status");
-  const aiPanel = container.querySelector("#chat-ai");
-  const accessForm = container.querySelector("#chat-access-form");
-  const accessInput = container.querySelector("#chat-access-code");
+  const aiSettings = container.querySelector("#chat-ai");
+  const aiDialog = document.getElementById("chat-ai-dialog");
+  const accessForm = aiDialog.querySelector("#chat-access-form");
+  const accessInput = aiDialog.querySelector("#chat-access-code");
+  const clearAccess = aiDialog.querySelector("#chat-access-clear");
   const exampleButtons = [...container.querySelectorAll("[data-chat-question]")];
 
   let previous = cleanIntent();
@@ -107,7 +109,8 @@ export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
   }
 
   function showMode() {
-    mode.textContent = code ? "Cloudflare AI mode selected." : "The recipe and place assistant runs in your browser.";
+    mode.textContent = code ? "Cloudflare AI selected" : "Browser mode";
+    clearAccess.hidden = !code;
   }
 
   async function sendQuestion(question) {
@@ -178,21 +181,23 @@ export function initRecipeChat({ getPantry, openDish, prepareNearby }) {
     input.focus();
   });
 
-  aiPanel.hidden = !assistantEndpoint;
+  aiSettings.hidden = !assistantEndpoint;
+  aiSettings.addEventListener("click", () => aiDialog.showModal());
+  aiDialog.addEventListener("close", () => {
+    accessInput.value = "";
+  });
   accessForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const nextCode = accessInput.value.trim();
-    if (nextCode) {
-      code = nextCode;
-      accessInput.value = "";
-      aiPanel.open = false;
-    }
+    if (!nextCode) return;
+    code = nextCode;
     showMode();
+    aiDialog.close();
   });
-  container.querySelector("#chat-access-clear").addEventListener("click", () => {
+  clearAccess.addEventListener("click", () => {
     code = "";
-    accessInput.value = "";
     showMode();
+    aiDialog.close();
   });
 
   showMode();
